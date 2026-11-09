@@ -1,1 +1,6 @@
 README.*
+
+# Generated output: noctalia re-renders this from its niri theme template
+# on every palette change (wallpaper rotation, light/dark toggle).
+# Keybinds for noctalia belong in dot_config/niri/config.kdl instead.
+.config/niri/noctalia.kdl

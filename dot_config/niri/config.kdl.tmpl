@@ -5,9 +5,6 @@ include "deskbrauni.kdl"
 include "envy.kdl"
 {{ end }}
 include "noctalia.kdl"
-// include "dms/binds.kdl"
-// include "dms/colors.kdl"
-// include "dms/layout.kdl"
 // === INCLUDES OVER ===
 
 
@@ -130,8 +127,6 @@ overview {
 // See the binds section below for more spawn examples.
 // === Noctalia ===
 spawn-at-startup "noctalia"
-// === DMS ===
-// spawn-at-startup "dms" "run"
 spawn-at-startup "bash" "-c" "wl-paste --watch cliphist store &"
 spawn-at-startup "/usr/lib/mate-polkit/polkit-mate-authentication-agent-1"
 // === PLUGINS ===
@@ -234,6 +229,7 @@ window-rule {
     exclude app-id="zen"
     exclude app-id="vesktop"
     exclude app-id="com.gabm.satty"
+    exclude app-id=r#"^steam_app_"#
     opacity 0.98
 }
 window-rule {
@@ -246,6 +242,12 @@ window-rule {
     clip-to-geometry true
 }
 window-rule {
+    match app-id=r#"^steam_app_"#
+    open-fullscreen true
+    geometry-corner-radius 0
+    clip-to-geometry false
+}
+window-rule {
     match title="Steam Big Picture Mode"
     open-focused true
 }
@@ -256,8 +258,8 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     
     // === Application Launchers ===
-    //Mod+T hotkey-overlay-title="Open Terminal" { spawn "kitty"; }
-    Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
+    Mod+T hotkey-overlay-title="Open Terminal (foot)" { spawn-sh "footclient || foot"; }
+    Mod+Alt+T hotkey-overlay-title="Open Terminal (ghostty)" { spawn "ghostty"; }
 
     // === Web Browser ===
     Mod+B hotkey-overlay-title="Open Web Browser" { spawn "zen-browser"; } 
@@ -419,12 +421,19 @@ binds {
     Alt+Shift+Tab repeat=false { spawn "niriswitcherctl" "show" "--window"; }
 
     // === noctalia ===
-    // Mod+Alt+L { spawn "qs" "-c" "noctalia-shell" "ipc" "call" "lockScreen" "toggle"; }
-    // Mod+Alt+C { spawn "qs" "-c" "noctalia-shell" "ipc" "call" "launcher" "calculator"; }
+    // NOTE: noctalia's generated theme file (~/.config/niri/noctalia.kdl) is
+    // re-rendered on every palette change and drops anything hand-written in it.
+    // All noctalia keybinds therefore live here, in the shared config.
+    Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+S     { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+    Mod+Comma { spawn "noctalia" "msg" "settings-toggle"; }
+    Mod+V     { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
-    // === DMS ===
-    // Mod+N hotkey-overlay-title="Notepad" { spawn "dms" "ipc" "call" "notepad" "toggle"; }
-    // Mod+Shift+N hotkey-overlay-title="Notification Center" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    XF86AudioMute allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; }
 
     // Mod+Y { spawn-sh "ln -f -s /home/brauni/.config/niri/deskbrauni_enabled.kdl /home/brauni/.config/niri/deskbrauni.kdl"; }
     // Mod+Z { spawn-sh "ln -f -s /home/brauni/.config/niri/deskbrauni_disabled.kdl /home/brauni/.config/niri/deskbrauni.kdl"; }

@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""vramtop - per-process VRAM monitor for NVIDIA GPUs (best effort).
+
+Three sources of truth are merged, because no single one is complete on the
+NVIDIA proprietary Linux driver:
+
+  1. FB totals     `nvidia-smi -q` → Total / Reserved / Used / Free for the GPU.
+  2. VRAM column   `nvidia-smi --query-compute-apps` — the only true per-process
+                   number. Contexts allocated through the compute/VMM path
+                   report here; a Vulkan/Proton game normally does (e.g.
+                   Deadlock reports ~3850 MiB), browsers/compositors/Xwayland
+                   do not.
+  3. DMA-BUF column  sum of the dma-buf sizes each process *holds* (read from
+                   /proc/<pid>/fdinfo, `size:` of fds backed by /dmabuf).
+                   This is where the compositor shows up: niri's scanout and
+                   window buffers land here (44.0 + 42.5 MiB per 5K surface,
+                   etc.). It is not the process's total VRAM: the driver's
+                   internal allocations (textures, GL heaps, GEM handles) are
+                   opaque and appear nowhere. Shared buffers may be counted in
+                   more than one process; the footer prints a de-duplicated sum.
+
+So: free MiB + the ⚠ allocation-failure counter answer "am I at the wall?", the
+VRAM column answers "how much does the game hold and is it growing?", and the
+DMA column answers "who owns the compositor-side buffers?".
+
+Usage:
+  vramtop                     # live, 2 s refresh, Ctrl-C to quit
+  vramtop -i 1                # 1 s refresh
+  vramtop --once              # single plain snapshot (pipe friendly)
+  vramtop -n 5 -i 1 --plain   # 5 snapshots without ANSI redraw
+  vramtop --log ~/vram.csv    # append long-format CSV while monitoring
+  vramtop --warn-free 800     # "running out" threshold in MiB (default 600)
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+GPU_FIELDS = (
+    "memory.total,memory.used,memory.reserved,memory.free,"
+    "utilization.gpu,temperature.gpu,power.draw"
+)
+APPS_FIELDS = "pid,process_name,used_memory"
+NV_LINK = re.compile(r"/dev/(nvidia\d*|nvidiactl|nvidia-modeset|dri/renderD\d+)")
+DMABUF_LINK = re.compile(r"dmabuf")
+
+RESET, BOLD, DIM, REV = "\033[0m", "\033[1m", "\033[2m", "\033[7m"
+RED, YEL, GRN, CYA, MAG, BLU = "\033[31m", "\033[33m", "\033[32m", "\033[36m", "\033[35m", "\033[34m"
+
+W_NAME, W_PID, W_VRAM, W_DMA, W_DELTA, W_RSS, W_FD = 22, 7, 8, 9, 8, 7, 6
+
+
+def sh(cmd: list[str]) -> str:
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=False).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def num(value: str) -> float | None:
+    try:
+        return float(value.strip())
+    except (ValueError, AttributeError):
+        return None
+
+
+def gpu_stats() -> dict[str, float | None]:
+    out = sh(["nvidia-smi", f"--query-gpu={GPU_FIELDS}", "--format=csv,noheader,nounits"])
+    if not out.strip():
+        return {}
+    parts = [p.strip() for p in out.strip().splitlines()[0].split(",")]
+    keys = ["total", "used", "reserved", "free", "util", "temp", "power"]
+    return {k: num(v) for k, v in zip(keys, parts)}
+
+
+def compute_apps() -> dict[int, float]:
+    """pid -> MiB, the only per-process VRAM the driver reports."""
+    out = sh(["nvidia-smi", f"--query-compute-apps={APPS_FIELDS}", "--format=csv,noheader,nounits"])
+    res: dict[int, float] = {}
+    for line in out.strip().splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) < 3:
+            continue
+        pid, mib = num(parts[0]), num(parts[2])
+        if pid is not None and mib is not None:
+            res[int(pid)] = res.get(int(pid), 0.0) + mib
+    return res
+
+
+def inspect_proc(pid: int) -> tuple[int, list[tuple[str, int]]]:
+    """Return (nvidia fd count, [(dmabuf ino, size bytes), ...]) for a process."""
+    nv = 0
+    bufs: list[tuple[str, int]] = []
+    fd_dir = f"/proc/{pid}/fd"
+    try:
+        fds = os.listdir(fd_dir)
+    except OSError:
+        return 0, []
+    for fd in fds:
+        try:
+            target = os.readlink(f"{fd_dir}/{fd}")
+        except OSError:
+            continue
+        if NV_LINK.search(target):
+            nv += 1
+        elif DMABUF_LINK.search(target):
+            ino, size = None, 0
+            try:
+                with open(f"/proc/{pid}/fdinfo/{fd}", "r", errors="replace") as fh:
+                    for line in fh:
+                        if line.startswith("size:"):
+                            size = int(line.split()[1])
+                        elif line.startswith("ino:"):
+                            ino = line.split()[1]
+            except (OSError, ValueError, IndexError):
+                continue
+            if size:
+                bufs.append((ino or f"{pid}:{fd}", size))
+    return nv, bufs
+
+
+def read_comm(pid: int) -> str:
+    try:
+        with open(f"/proc/{pid}/comm", "rb") as fh:
+            return fh.read().decode("utf-8", "replace").strip("\0\n")
+    except OSError:
+        return "?"
+
+
+def read_rss_mib(pid: int) -> float:
+    try:
+        with open(f"/proc/{pid}/status", "r", errors="replace") as fh:
+            for line in fh:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) / 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0.0
+
+
+class Scanner:
+    """Finds GPU clients and their dma-bufs. Full /proc sweep is throttled."""
+
+    def __init__(self, rescan_interval: float = 10.0) -> None:
+        self.info: dict[int, tuple[int, list[tuple[str, int]]]] = {}
+        self.rescan_interval = rescan_interval
+        self.last_rescan = -1e9
+
+    def scan(self, attributed: set[int]) -> dict[int, tuple[int, list[tuple[str, int]]]]:
+        now = time.monotonic()
+        if now - self.last_rescan >= self.rescan_interval:
+            self.last_rescan = now
+            fresh: dict[int, tuple[int, list[tuple[str, int]]]] = {}
+            me = os.getpid()
+            for entry in os.listdir("/proc"):
+                if not entry.isdigit():
+                    continue
+                pid = int(entry)
+                if pid == me:
+                    continue
+                nv, bufs = inspect_proc(pid)
+                if nv or bufs:
+                    fresh[pid] = (nv, bufs)
+            self.info = fresh
+        else:
+            alive: dict[int, tuple[int, list[tuple[str, int]]]] = {}
+            for pid in self.info:
+                nv, bufs = inspect_proc(pid)
+                if nv or bufs:
+                    alive[pid] = (nv, bufs)
+            self.info = alive
+        for pid in attributed:
+            self.info.setdefault(pid, (0, []))
+        return self.info
+
+
+class AllocFailWatcher:
+    """Counts nv_drm GEM allocation failures — the exact symptom of VRAM exhaustion."""
+
+    def __init__(self, refresh: float = 12.0) -> None:
+        self.refresh = refresh
+        self.last = -1e9
+        self.count = 0
+
+    def get(self) -> int:
+        now = time.monotonic()
+        if now - self.last < self.refresh:
+            return self.count
+        self.last = now
+        out = sh(["journalctl", "-k", "--since", "-2min", "--no-pager", "-o", "cat"])
+        self.count = out.count("Failed to allocate NVKMS memory")
+        return self.count
+
+
+def pad(text: str, width: int, align: str = ">", color: str = "", colour: bool = True) -> str:
+    s = f"{text:{align}{width}}"
+    return f"{color}{s}{RESET}" if colour and color else s
+
+
+def bar(used: float, total: float, width: int, color: str, colour: bool) -> str:
+    filled = 0 if total <= 0 else int(round(width * min(used / total, 1.0)))
+    if not colour:
+        return f"[{'█' * filled}{'░' * (width - filled)}]"
+    return f"{color}{'█' * filled}{DIM}{'░' * (width - filled)}{RESET}"
+
+
+def render(gpu, rows, sum_attr, unattributed, used, reserved, total,
+           warn_free, colour, width, used_delta, alloc_fails, dma_total) -> str:
+    free = gpu.get("free") or 0.0
+    free_col = RED if free < warn_free else (YEL if free < warn_free * 2 else GRN)
+    dcol = RED if (used_delta or 0) > 10 else (GRN if (used_delta or 0) < -10 else DIM)
+    trend = f"  {dcol}{used_delta:+.0f}/min{RESET}" if used_delta is not None else ""
+    fails = ""
+    if alloc_fails:
+        fails = (f"  {RED}{BOLD}⚠ nv alloc fails: {alloc_fails}/2min{RESET}" if colour
+                 else f"  !! nv alloc fails: {alloc_fails}/2min")
+
+    out = [
+        f"{BOLD}vramtop{RESET}  {gpu.get('util', 0):.0f}% gpu  "
+        f"{gpu.get('temp', 0):.0f}°C  {gpu.get('power', 0):.0f}W  "
+        f"{DIM}{time.strftime('%H:%M:%S')}{RESET}",
+        f"  {bar(used, total, width, CYA, colour)}  "
+        + (f"{BOLD}{used:.0f}{RESET}" if colour else f"{used:.0f}")
+        + f"/{total:.0f} MiB  reserved {reserved:.0f}  "
+        + f"free {free_col if colour else ''}{free:.0f}{RESET if colour else ''}{trend}{fails}",
+        "",
+        "  "
+        + pad("PROCESS", W_NAME, "<", REV, colour)
+        + pad("PID", W_PID, ">", REV, colour) + " "
+        + pad("VRAM", W_VRAM, ">", REV, colour)
+        + pad("DMA-BUF", W_DMA, ">", REV, colour) + " "
+        + pad("Δ/min", W_DELTA, ">", REV, colour) + " "
+        + pad("RSS", W_RSS, ">", REV, colour) + " "
+        + pad("gpu-fd", W_FD, ">", REV, colour),
+    ]
+
+    for name, pid, vram, dma, rss, fds, delta in rows:
+        vcell = (pad("—", W_VRAM, ">", DIM, colour) if vram is None
+                 else pad(f"{vram:.0f}", W_VRAM, ">", MAG if vram >= 1000 else CYA, colour))
+        dcell = (pad("—", W_DMA, ">", DIM, colour) if dma < 0.5
+                 else pad(f"{dma:.0f}", W_DMA, ">", BLU if dma >= 100 else "", colour))
+        if delta is None:
+            acell = pad("", W_DELTA)
+        else:
+            acell = pad(f"{delta:+.0f}", W_DELTA, ">",
+                        RED if delta > 5 else (GRN if delta < -5 else DIM), colour)
+        fcell = pad("—" if not fds else str(fds), W_FD, ">", DIM if not fds else "", colour)
+        out.append(
+            "  " + pad(name[:W_NAME], W_NAME, "<")
+            + pad(str(pid), W_PID, ">") + " " + vcell + dcell + " " + acell + " "
+            + pad(f"{rss:.0f}M", W_RSS, ">", DIM, colour) + " " + fcell
+        )
+
+    out += [
+        "",
+        f"  {DIM}game/VRAM from nvidia-smi: {sum_attr:.0f} MiB · "
+        f"unattributable {unattributed:.0f} MiB · dma-bufs {dma_total:.0f} MiB (deduped){RESET}",
+    ]
+    text = "\n".join(out)
+    return text if colour else re.sub(r"\033\[[0-9;]*m", "", text)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="per-process VRAM monitor (NVIDIA, best effort)")
+    ap.add_argument("-i", "--interval", type=float, default=2.0, help="refresh seconds (default 2)")
+    ap.add_argument("-n", "--count", type=int, default=0, help="refreshes before exit (default forever)")
+    ap.add_argument("--once", action="store_true", help="single plain snapshot, then exit")
+    ap.add_argument("--plain", action="store_true", help="no ANSI colours, no screen clearing")
+    ap.add_argument("--no-color", action="store_true", help="keep layout, drop colours")
+    ap.add_argument("--log", metavar="FILE", help="append long-format CSV rows")
+    ap.add_argument("--warn-free", type=float, default=600.0, help="free-VRAM alert threshold (MiB)")
+    args = ap.parse_args()
+
+    if shutil.which("nvidia-smi") is None:
+        print("vramtop: nvidia-smi not found", file=sys.stderr)
+        return 1
+
+    colour = not (args.plain or args.no_color) and sys.stdout.isatty()
+    scanner = Scanner()
+    fail_watch = AllocFailWatcher()
+    prev: dict[int, float] = {}
+    prev_used: float | None = None
+    last_t = time.monotonic()
+    limit = 1 if args.once else args.count
+    done = 0
+
+    log_fh = open(args.log, "a", newline="") if args.log else None
+    log_w = csv.writer(log_fh) if log_fh else None
+    if log_w and log_fh.tell() == 0:
+        log_w.writerow(["time", "used_mib", "reserved_mib", "free_mib",
+                        "pid", "process", "vram_mib", "dmabuf_mib"])
+
+    try:
+        while True:
+            now = time.monotonic()
+            dt, last_t = now - last_t, now
+            try:
+                gpu = gpu_stats()
+                if not gpu:
+                    raise SystemExit("vramtop: nvidia-smi returned nothing — driver loaded?")
+                attributed = compute_apps()
+                info = dict(scanner.scan(set(attributed)))
+            except OSError as exc:
+                print(f"vramtop: {exc}", file=sys.stderr)
+                return 1
+
+            rows = []
+            seen_bufs: dict[str, int] = {}
+            for pid, (fds, bufs) in info.items():
+                dma = sum(size for _ino, size in bufs) / 1048576
+                for ino, size in bufs:
+                    seen_bufs[ino] = size
+                vram = attributed.get(pid)
+                delta = None
+                if vram is not None and pid in prev and dt > 0:
+                    delta = (vram - prev[pid]) * 60.0 / dt
+                rows.append((read_comm(pid), pid, vram, dma, read_rss_mib(pid), fds, delta))
+            rows.sort(key=lambda r: (-(r[2] if r[2] is not None else -1), -r[3], -r[5], r[0]))
+
+            used = gpu.get("used") or 0.0
+            reserved = gpu.get("reserved") or 0.0
+            total = gpu.get("total") or 0.0
+            sum_attr = sum(attributed.values())
+            unattributed = max(used - reserved - sum_attr, 0.0)
+            used_delta = None if prev_used is None or dt <= 0 else (used - prev_used) * 60.0 / dt
+            dma_total = sum(seen_bufs.values()) / 1048576
+
+            width = max(20, min(shutil.get_terminal_size((100, 30)).columns - 50, 60))
+            text = render(gpu, rows, sum_attr, unattributed, used, reserved, total,
+                          args.warn_free, colour, width, used_delta, fail_watch.get(), dma_total)
+
+            if not args.plain and not args.once:
+                sys.stdout.write("\033[H\033[2J")
+            sys.stdout.write(text + "\n")
+            sys.stdout.flush()
+
+            if log_w:
+                stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
+                for name, pid, vram, dma, _rss, _fds, _d in rows:
+                    if vram is not None or dma:
+                        log_w.writerow([
+                            stamp, f"{used:.0f}", f"{reserved:.0f}", f"{gpu.get('free', 0):.0f}",
+                            pid, name,
+                            "" if vram is None else f"{vram:.0f}",
+                            f"{dma:.0f}",
+                        ])
+                log_fh.flush()
+
+            prev = {pid: v for _n, pid, v, _d, _r, _f, _a in rows if v is not None}
+            prev_used = used
+            done += 1
+            if limit and done >= limit:
+                break
+            if args.plain and not args.once:
+                sys.stdout.write("\n")
+            time.sleep(args.interval)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if log_fh:
+            log_fh.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

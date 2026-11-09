@@ -1,0 +1,14 @@
+[Unit]
+Description=foot terminal server (shared process for all foot windows)
+Documentation=man:foot(1) man:footclient(1)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/foot --server
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
