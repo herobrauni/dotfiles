@@ -1,0 +1,40 @@
+// Place your key bindings in this file to override the defaults
+[
+    // Ctrl+Enter in a .py file -> paste selection (or current line if nothing is
+    // selected) into a plain CPython REPL in the reusable "Python" terminal, via
+    // bracketed paste so multi-line blocks arrive intact.
+    {
+        "key": "ctrl+enter",
+        "command": "pythonTerminal.runSelection",
+        "when": "editorTextFocus && editorLangId == 'python'"
+    },
+    // Ctrl+Enter anywhere else -> run selected text in the active terminal.
+    {
+        "key": "ctrl+enter",
+        "command": "workbench.action.terminal.runSelectedText",
+        "when": "terminalProcessSupported && editorLangId != 'python'"
+    },
+    // Ctrl+C-equivalent for the REPL, from the editor.
+    {
+        "key": "ctrl+shift+enter",
+        "command": "pythonTerminal.interrupt",
+        "when": "editorTextFocus && editorLangId == 'python'"
+    },
+    // Shift+Enter keeps going to the Python REPL (native REPL, see
+    // python.REPL.sendToNativeREPL). Disable the extension's own shift+enter
+    // binding for the terminal command so only the REPL fires.
+    {
+        "key": "shift+enter",
+        "command": "-python.execSelectionInTerminal",
+        "when": "editorTextFocus && !findInputFocussed && !isCompositeNotebook && !jupyter.ownsSelection && !notebookEditorFocused && !replaceInputFocussed && editorLangId == 'python'"
+    },
+    // Inside the terminal, Shift+Enter inserts a line continuation.
+    {
+        "key": "shift+enter",
+        "command": "workbench.action.terminal.sendSequence",
+        "args": {
+            "text": "\\\r\n"
+        },
+        "when": "terminalFocus"
+    }
+]

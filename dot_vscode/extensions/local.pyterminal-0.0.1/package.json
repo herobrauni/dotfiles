@@ -1,0 +1,50 @@
+{
+  "name": "pyterminal",
+  "displayName": "Run Selection in Python Terminal",
+  "description": "Send the editor selection (or current line) to a plain CPython REPL in a terminal, using bracketed paste so multi-line blocks work.",
+  "publisher": "local",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onCommand:pythonTerminal.runSelection",
+    "onCommand:pythonTerminal.newTerminal"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pythonTerminal.runSelection",
+        "title": "Run Selection/Line in Python Terminal (bracketed paste)"
+      },
+      {
+        "command": "pythonTerminal.newTerminal",
+        "title": "New Python Terminal"
+      },
+      {
+        "command": "pythonTerminal.interrupt",
+        "title": "Interrupt Python Terminal (Ctrl+C)"
+      }
+    ],
+    "configuration": {
+      "title": "Python Terminal",
+      "properties": {
+        "pythonTerminal.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python executable for the terminal. Empty = <workspace>/.venv/bin/python if it exists, else python3."
+        },
+        "pythonTerminal.terminalName": {
+          "type": "string",
+          "default": "Python",
+          "description": "Name of the reusable terminal."
+        },
+        "pythonTerminal.startupDelayMs": {
+          "type": "number",
+          "default": 1500,
+          "description": "How long to wait after creating the terminal before pasting (the REPL must have enabled bracketed paste first)."
+        }
+      }
+    }
+  }
+}

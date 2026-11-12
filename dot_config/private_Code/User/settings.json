@@ -1,0 +1,140 @@
+{
+    "window.titleBarStyle": "custom",
+    "editor.fontFamily": "'Cascadia Code', 'Droid Sans Mono', 'monospace', monospace",
+    "workbench.colorTheme": "Visual Studio Dark",
+    "git.enableSmartCommit": true,
+    "git.confirmSync": false,
+    "git.autofetch": true,
+    "terminal.integrated.enableMultiLinePasteWarning": false,
+    "workbench.sideBar.location": "right",
+    "editor.minimap.enabled": false,
+    // Ctrl+Enter -> "Python" terminal. Empty = plain CPython REPL (no IPython).
+    "python.terminal.launchArgs": [],
+    // The python-envs extension would otherwise type `source .../activate.fish` into
+    // new terminals (including the python REPL terminal) -> SyntaxError. The REPL runs
+    // the interpreter by absolute path, so activation is not needed.
+    "python-envs.terminal.autoActivationType": "off",
+    // Dedent selections/lines that are sent from inside blocks.
+    "python.REPL.enableREPLSmartSend": true,
+    "editor.formatOnSave": true,
+    "extensions.ignoreRecommendations": true,
+    "python.REPL.sendToNativeREPL": true,
+    "workbench.settings.applyToAllProfiles": [
+        "python.REPL.sendToNativeREPL"
+    ],
+    "diffEditor.maxComputationTime": 0,
+    "autopep8.args": [
+        "--max-line-length=120"
+    ],
+    "terminal.integrated.persistentSessionScrollback": 10000,
+    "terminal.integrated.scrollback": 100000,
+    "accessibility.signals.terminalBell": {
+        "sound": "on"
+    },
+    "terminal.integrated.enableVisualBell": true,
+    "supermaven.enable": {
+        "*": false
+    },
+    "explorer.confirmDragAndDrop": false,
+    "redhat.telemetry.enabled": false,
+    "workbench.iconTheme": "file-icons",
+    "workbench.tree.renderIndentGuides": "always", // Can also be set to "onHover"
+    "workbench.colorCustomizations": {
+        "tree.indentGuidesStroke": "#00ff00"
+    },
+    "workbench.tree.indent": 22,
+    "terminal.integrated.defaultProfile.linux": "fish",
+    "workbench.startupEditor": "none",
+    "terminal.integrated.profiles.linux": {
+        "bash": {
+            "path": "bash",
+            "icon": "terminal-bash"
+        },
+        "zsh": {
+            "path": "zsh"
+        },
+        "fish": {
+            "path": "fish"
+        },
+        "tmux": {
+            "path": "tmux",
+            "icon": "terminal-tmux"
+        },
+        "pwsh": {
+            "path": "pwsh",
+            "icon": "terminal-powershell"
+        },
+        "fish (2)": {
+            "path": "/bin/fish"
+        }
+    },
+    "[yaml]": {
+        "editor.defaultFormatter": "redhat.vscode-yaml"
+    },
+    "roo-cline.allowedCommands": [
+        "npm test",
+        "npm install",
+        "tsc",
+        "git log",
+        "git diff",
+        "git show"
+    ],
+    "remote.defaultExtensionsIfInstalledLocally": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "GitHub.vscode-pull-request-github"
+    ],
+    "terminal.integrated.suggest.enabled": false,
+    "docker.extension.enableComposeLanguageServer": false,
+    "terminal.integrated.stickyScroll.enabled": false,
+    "[dockercompose]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.autoIndent": "advanced",
+        "editor.quickSuggestions": {
+            "other": true,
+            "comments": false,
+            "strings": true
+        },
+        "editor.defaultFormatter": "redhat.vscode-yaml"
+    },
+    "[github-actions-workflow]": {
+        "editor.defaultFormatter": "redhat.vscode-yaml"
+    },
+    "editor.unicodeHighlight.nonBasicASCII": false,
+    "chat.editing.confirmEditRequestRemoval": false,
+    "diffEditor.ignoreTrimWhitespace": false,
+    "sops.defaults.ageKeyFile": "/home/brauni/Repos/doco/sops_age_key.txt",
+    "editor.renderWhitespace": "none",
+    // Inline suggestions: GitHub Copilot Free (cloud, low latency).
+    "github.copilot.enable": {
+        "*": true,
+        "plaintext": false,
+        "markdown": false,
+        "scminput": false
+    },
+    "python.autoComplete.extraPaths": [],
+    "ty.inlayHints.callArgumentNames": false,
+    "ty.inlayHints.variableTypes": false,
+    "terminal.integrated.initialHint": false,
+    "terminal.integrated.fontFamily": "monospace",
+    "chat.mcp.gallery.enabled": true,
+    "terminal.integrated.commandsToSkipShell": [],
+    "remote.SSH.useLocalServer": false,
+    "remote.SSH.remotePlatform": {
+        "ovh-claw": "linux"
+    },
+    "idf.hasWalkthroughBeenShown": true,
+    "yaml.disableSchemaDetection": [
+        "**/.github/workflows/*.yml",
+        "**/.github/workflows/*.yaml",
+        "**/.gitea/workflows/*.yml",
+        "**/.gitea/workflows/*.yaml",
+        "**/.forgejo/workflows/*.yml",
+        "**/.forgejo/workflows/*.yaml"
+    ],
+    "yaml.schemas": {
+        "kubernetes": "./kubernetes/**/*.yaml"
+    },
+    "chat.mcp.serverSampling": {}
+}
