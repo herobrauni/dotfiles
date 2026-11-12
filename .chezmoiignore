@@ -1,5 +1,21 @@
 README.*
 
+# Bootstrap-only secrets: fetched from the vault (rbw) ONLY when the local file
+# does not exist yet. Once a file is present it is left alone, so routine
+# `chezmoi apply`/`diff` never calls rbw.
+{{ if stat (joinPath .chezmoi.homeDir ".config/agekey.txt") }}
+.config/agekey.txt
+{{ end }}
+{{ if stat (joinPath .chezmoi.homeDir ".ssh/id_ed25519") }}
+.ssh/id_ed25519
+{{ end }}
+{{ if stat (joinPath .chezmoi.homeDir ".ssh/id_ed25519.pub") }}
+.ssh/id_ed25519.pub
+{{ end }}
+{{ if stat (joinPath .chezmoi.homeDir ".config/aichat/config.yaml") }}
+.config/aichat/config.yaml
+{{ end }}
+
 # Generated output: noctalia re-renders this from its niri theme template
 # on every palette change (wallpaper rotation, light/dark toggle).
 # Keybinds for noctalia belong in dot_config/niri/config.kdl instead.

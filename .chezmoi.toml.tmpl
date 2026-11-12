@@ -4,7 +4,13 @@ encryption = "age"
     apply = true
 [age]
 	identity = "~/.config/agekey.txt"
-	recipients = [ "{{ (rbw "deskbrauni" "age").notes }}" , "{{ (rbw "envy" "age").notes }}" ]
+	# Public keys (not secrets) - hardcoded so that rendering the config never
+	# shells out to rbw. Origin: vault entry `age`, field `notes`, hosts
+	# deskbrauni + envy. Update here if those keys are ever rotated.
+	recipients = [
+		"age1lmcqwpctm25qvhdyk6gh2gyclac2cg5wls5yjagvspxayh0hmcgqqnzsrg", # deskbrauni
+		"age1zrr7y448fvxf9lczfv9hsxm8fyrwr6clx38mszde677q24drlecqf3glut", # envy
+	]
 [gpg]
     recipient = "braunnicolaj@gmail.com"
     args = ["--quiet"]
