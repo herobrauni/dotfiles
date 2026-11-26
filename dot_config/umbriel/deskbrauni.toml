@@ -1,0 +1,23 @@
+# Machine-specific output, workspace, and app placement rules (mirrored from niri/deskbrauni.kdl)
+
+[[workspace]]
+name = "chat"
+output = "PNP(AOC) Q27B3MA 17ZQ2HA000318"
+
+[[window_rule]]
+match.app_id = ["^org\\.telegram\\.desktop$", "^ZapZap$"]
+default_workspace = "chat"
+
+[[window_rule]]
+match.app_id = "^vesktop$"
+default_output = "Acer Technologies S273HL LQA0C0158001"
+
+[output."PNP(AOC) Q27B3MA 17ZQ2HA000318"]
+mode = "2560x1440@74.968"
+scale = 1.0
+position = [768, 0]
+
+[output."Dell Inc. AW3926QW DNWQ7K4"]
+mode = "5120x2160@165.000"
+scale = 1.25
+position = [0, 1440]
