@@ -103,3 +103,6 @@ enabled = true
 timeout = 7200                  # 2 hours
 action = "lock"
 enabled = true
+
+[brightness]
+enable_ddcutil = true
