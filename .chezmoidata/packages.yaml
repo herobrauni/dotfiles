@@ -49,6 +49,7 @@ packages:
     - kompose
     - kubectl
     - lazygit
+    - luciole-git
     - markdown-oxide
     - mate-polkit
     - matugen-bin

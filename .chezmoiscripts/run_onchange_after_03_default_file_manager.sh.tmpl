@@ -1,0 +1,7 @@
+#!/bin/bash
+# Default handler for directories: Luciole (dev.noctalia.luciole.desktop).
+# Managed here so "open folder" works on a fresh machine without clicking
+# through a settings UI. Change this line + re-apply to switch file managers.
+if command -v luciole >/dev/null 2>&1; then
+    xdg-mime default dev.noctalia.luciole.desktop inode/directory
+fi
