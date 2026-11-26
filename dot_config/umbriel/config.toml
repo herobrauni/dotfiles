@@ -311,6 +311,12 @@ blur_optimized = false
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Shift+P" = { action = "dpms-off", repeat = false }
 
+# Scratchpad
+"Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
+"Mod+Tab" = "scratchpad-toggle"
+"Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
+"Mod+Ctrl+Tab" = "scratchpad-focus-next"
+
 # Noctalia
 "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
 "Mod+S" = "spawn noctalia msg panel-toggle control-center"
