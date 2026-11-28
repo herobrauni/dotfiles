@@ -1,100 +1,136 @@
+# Reference list of Arch/AUR packages (synced from `pacman -Qqe`; not auto-installed by chezmoi).
+# Install manually in fish: paru --needed -S (yq -r '.packages.paru[]' ~/.local/share/chezmoi/.chezmoidata/packages.yaml)
 ---
 packages:
   paru:
     - adw-gtk-theme
     - age
-    - aichat
+    - android-tools
     - ansible
-    - atuin-git
+    - aria2
+    - atuin
     - backrest
+    - base-devel
     - bat
     - brightnessctl
     - broot
     - btop
+    - bun
+    - cachyos-niri-noctalia
     - cava
     - cheat-bin
     - chezmoi
     - choose
+    - chromium
     - cliphist
     - deezer
-    - dgop-bin
+    - distrobox
     - docker
+    - docker-buildx
     - docker-compose
     - duf
     - dust
     - eza
+    - fastfetch
     - fd
+    - firefox
     - fish
     - fluxcd
+    - foot
+    - fping
     - freerdp
     - fzf
+    - gamemode
     - gamescope
     - gammastep
-    - gcc
-    - ggshield
+    - gdu
     - ghostty
     - git
     - git-crypt
+    - git-filter-repo
+    - git-lfs
     - github-cli
+    - github-desktop
+    - glances
     - go-task
+    - gparted
     - gping
     - gtop
     - gum
     - helix
     - helm
     - helmfile
+    - heroic-games-launcher
+    - incus
     - inter-font
     - k9s
-    - kitty
     - kompose
+    - kopia
+    - kopia-ui-bin
     - kubectl
     - lazygit
+    - libvirt
+    - llmfit
     - luciole-git
+    - mangohud
     - markdown-oxide
     - mate-polkit
-    - matugen-bin
+    - matugen
+    - meld
     - micro
+    - mise
     - nautilus
     - ncdu
-    - niri-git
-    - niri-screen-time-git
-    - niriswitcher
-    - noctalia-shell-git
+    - niri
     - nushell
     - obsidian
-    - proton-cachyos
+    - opentofu
+    - pavucontrol
+    - proton-cachyos-native
+    - proton-cachyos-slr
+    - protonup-qt
+    - pv
     - qt6ct-kde
-    - quickshell-git
-    - rbw
+    - rclone
     - remmina
     - ripgrep
-    - sddm
+    - rustup
     - sbctl
+    - sddm
     - sops
     - starship
     - steam
+    - sunshine
     - tailscale
-    - talhelper
     - talosctl
     - tealdeer
-    - teams-for-linux-bin
     - telegram-desktop
+    - terraform
     - thunderbird
     - tree
     - ttf-fira-code
-    - ttf-material-symbols-variable-git
+    - ttf-material-symbols-variable
+    - ttf-meslo-nerd
     - ttf-roboto
+    - ufw
+    - umbriel-git
+    - umu-launcher
     - uv
-    - vesktop
+    - vesktop-bin
+    - virt-manager
     - visual-studio-code-bin
+    - vlc
     - wl-clipboard
     - wlsunset
+    - worktrunk
     - xdg-desktop-portal-gnome
     - xdg-desktop-portal-gtk
+    - xdg-desktop-portal-umbriel-git
     - xwayland-satellite
     - yazi
     - yq
     - zapzap
+    - zed
     - zellij
     - zen-browser-bin
     - zoxide

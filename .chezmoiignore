@@ -1,19 +1,13 @@
 README.*
 
-# Bootstrap-only secrets: fetched from the vault (rbw) ONLY when the local file
-# does not exist yet. Once a file is present it is left alone, so routine
-# `chezmoi apply`/`diff` never calls rbw.
-{{ if stat (joinPath .chezmoi.homeDir ".config/agekey.txt") }}
-.config/agekey.txt
-{{ end }}
-{{ if stat (joinPath .chezmoi.homeDir ".ssh/id_ed25519") }}
+# Guard age-backed templates until their encrypted source file exists in `.secrets/`
+# so `chezmoi apply`/`diff` does not error or remove existing local files before
+# secrets are added.
+{{ if not (stat (joinPath .chezmoi.sourceDir (printf ".secrets/id_ed25519.%s.age" .chezmoi.hostname))) }}
 .ssh/id_ed25519
 {{ end }}
-{{ if stat (joinPath .chezmoi.homeDir ".ssh/id_ed25519.pub") }}
+{{ if not (stat (joinPath .chezmoi.sourceDir (printf ".secrets/id_ed25519.%s.pub.age" .chezmoi.hostname))) }}
 .ssh/id_ed25519.pub
-{{ end }}
-{{ if stat (joinPath .chezmoi.homeDir ".config/aichat/config.yaml") }}
-.config/aichat/config.yaml
 {{ end }}
 
 # Generated output: noctalia re-renders this from its niri theme template

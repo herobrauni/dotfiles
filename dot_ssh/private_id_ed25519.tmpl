@@ -1,1 +1,4 @@
-{{ (rbw .chezmoi.hostname "ssh" ).notes }}
+{{- $key := joinPath .chezmoi.sourceDir (printf ".secrets/id_ed25519.%s.age" .chezmoi.hostname) -}}
+{{- if stat $key -}}
+{{ include $key | decrypt }}
+{{- end -}}

@@ -1,2 +1,5 @@
+{{- $script := joinPath .chezmoi.sourceDir ".secrets/atuin_login.sh.age" -}}
+{{- if stat $script -}}
 #!/bin/sh
-atuin login --username {{ (rbw "atuin" "brauni").data.username }} --password "{{ (rbw "atuin" "brauni").data.password }}" --key "{{ (rbw "atuin" "brauni").notes }}"
+{{ include $script | decrypt }}
+{{- end -}}

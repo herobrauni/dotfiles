@@ -7,6 +7,3 @@ if status is-interactive
     atuin hex init fish | source
 end
 
-
-# /var/home/linuxbrew/.linuxbrew/bin/brew shellenv | source
-

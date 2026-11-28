@@ -4,9 +4,9 @@ encryption = "age"
     apply = true
 [age]
 	identity = "~/.config/agekey.txt"
-	# Public keys (not secrets) - hardcoded so that rendering the config never
-	# shells out to rbw. Origin: vault entry `age`, field `notes`, hosts
-	# deskbrauni + envy. Update here if those keys are ever rotated.
+	# Public keys (not secrets) - hardcoded so that rendering the config stays
+	# self-contained. Provide ~/.config/agekey.txt manually on new machines.
+	# Update here if those keys are ever rotated.
 	recipients = [
 		"age1lmcqwpctm25qvhdyk6gh2gyclac2cg5wls5yjagvspxayh0hmcgqqnzsrg", # deskbrauni
 		"age1zrr7y448fvxf9lczfv9hsxm8fyrwr6clx38mszde677q24drlecqf3glut", # envy
