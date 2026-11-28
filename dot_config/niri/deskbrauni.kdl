@@ -12,6 +12,12 @@ window-rule {
     open-on-output "Acer Technologies S273HL LQA0C0158001"
 }
 
+window-rule {
+    match app-id=r#"^steam_app_"#
+    open-fullscreen true
+}
+
+
 // You can configure outputs by their name, which you can find
 // by running `niri msg outputs` while inside a niri instance.
 // The built-in laptop monitor is usually called "eDP-1".
@@ -51,22 +57,16 @@ window-rule {
     position x=1280 y=0
 }
 
-output "Dell Inc. DELL S3422DWG HGG0T63" {
-    mode "3440x1440@143.975"
-    position x=0 y=0
-}
-
 output "PNP(AOC) Q27B3MA 17ZQ2HA000318" {
-    mode "2560x1440@74.968"
-    position x=380 y=-1440
+   mode "2560x1440@74.968"
+   scale 1.0
+   position x=768 y=0
 }
 
-output "Acer Technologies S273HL LQA0C0158001" {
-    mode "1920x1080@60.000"
-    position x=3440 y=500
-}
-
-output "DP-3" {
-    mode custom=true "3840x2160@120"
-    scale 2.0
+output "Dell Inc. AW3926QW DNWQ7K4" {
+    mode "5120x2160@165.000"
+    position x=0 y=1440
+    scale 1.25
+//    variable-refresh-rate
+//    scale 1.0
 }
