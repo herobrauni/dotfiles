@@ -7,3 +7,6 @@ if status is-interactive
     atuin hex init fish | source
 end
 
+# antigravity (`antigravity`, `agy`) and other hand-installed binaries
+fish_add_path ~/.local/bin
+
