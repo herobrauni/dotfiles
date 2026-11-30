@@ -1,5 +1,4 @@
 README.*
-ENVY_MIGRATION.md
 
 # Guard age-backed templates until their encrypted source file exists in `.secrets/`
 # so `chezmoi apply`/`diff` does not error or remove existing local files before
@@ -10,11 +9,6 @@ ENVY_MIGRATION.md
 {{ if not (stat (joinPath .chezmoi.sourceDir (printf ".secrets/id_ed25519.%s.pub.age" .chezmoi.hostname))) }}
 .ssh/id_ed25519.pub
 {{ end }}
-
-# Generated output: noctalia re-renders this from its niri theme template
-# on every palette change (wallpaper rotation, light/dark toggle).
-# Keybinds for noctalia belong in dot_config/niri/config.kdl instead.
-.config/niri/noctalia.kdl
 
 # ZapZap autostart: desktop-only (envy does not autostart it).
 {{ if ne .chezmoi.hostname "deskbrauni" }}
