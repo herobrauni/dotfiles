@@ -1,18 +1,36 @@
-change hostname
+# Dotfiles (`chezmoi` + `metapac`)
 
-`hostnamectl hostname WHATEVER`
+- **chezmoi** manages dotfiles, `age`-encrypted secrets, and system hooks.
+- **metapac** (`~/.config/metapac/`) manages declarative packages across `arch` (`paru`), `flatpak`, and `vscode`.
+- **mise** (`~/.config/mise/config.toml`) manages distro-agnostic global & per-repo dev tools.
 
-create and enter distrobox with all tools
+## Bootstrap on a fresh CachyOS host
 
+1. Set hostname (`deskbrauni` or `envy` — used by both `chezmoi` and `metapac` `[hostname_groups]`):
+   ```sh
+   hostnamectl hostname WHATEVER
+   ```
+2. Copy your `age` private key to `~/.config/agekey.txt` (`chmod 600 ~/.config/agekey.txt`).
+3. Ensure `chezmoi`, `paru`, and `metapac` are installed (`paru -S chezmoi metapac`), then initialize and apply:
+   ```sh
+   chezmoi init --apply herobrauni
+   cd ~/.local/share/chezmoi
+   git remote set-url origin git@github.com:herobrauni/dotfiles
+   ```
+   `chezmoi apply` deploys `~/.config/metapac/` and triggers interactive `metapac sync` automatically whenever package groups change.
+
+## Day-to-day commands
+
+* Sync missing declared packages: `metapac sync`
+* Audit manually installed packages/extensions not in `metapac`: `metapac unmanaged`
+* Prune unmanaged packages (always review interactively): `metapac clean`
+* Update all backends: `metapac update-all` (or `up` in fish for `metapac` + `mise` + `uv`)
+
+## Fresh-host system services & PAM (`oo7`)
+
+Enable system services as needed:
+```sh
+sudo systemctl enable --now sddm docker libvirtd incus.socket ufw cups.socket bluetooth
+systemctl --user enable --now oo7-daemon.service
 ```
-distrobox create -i ghcr.io/herobrauni/box -n archbox
-distrobox enter archbox
-```
-
-copy your `age` private key to `~/.config/agekey.txt` (`chmod 600 ~/.config/agekey.txt`), then run inside this box:
-
-```
-chezmoi init --apply herobrauni
-cd ~/.local/share/chezmoi
-git remote set-url origin git@github.com:herobrauni/dotfiles
-```
+And configure `pam_oo7.so` in `/etc/pam.d/sddm` (replacing `pam_gnome_keyring.so` / `pam_kwallet5.so`) for automatic login keyring unlock.

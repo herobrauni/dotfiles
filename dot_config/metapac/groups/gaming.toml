@@ -1,0 +1,14 @@
+[arch]
+packages = [
+    "steam",
+    "proton-cachyos-native",
+    "proton-cachyos-slr",
+]
+
+[flatpak]
+repos = [
+    { name = "user:GeForceNOW", options = { url = "https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow_repo" } },
+]
+packages = [
+    "user:com.nvidia.geforcenow",
+]

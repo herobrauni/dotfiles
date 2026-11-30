@@ -49,6 +49,6 @@
 # resize-overlay-duration = 4s 200ms
 theme = noctalia
 
-# typography: ligature-capable (Fira Code ligates -> => != >= <= |> etc.)
-font-family = Fira Code
+# typography: ligature-capable (CaskaydiaCove Nerd Font ligates -> => != >= <= |> etc.)
+font-family = CaskaydiaCove Nerd Font
 font-size = 12

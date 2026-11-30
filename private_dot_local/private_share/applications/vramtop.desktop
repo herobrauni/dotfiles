@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=VRAM Top
+Comment=Per-process NVIDIA VRAM monitor
+Exec=sh -c 'footclient -e vramtop || foot -e vramtop'
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application
+Categories=System;Monitor;
+Keywords=nvidia;vram;gpu;monitor;

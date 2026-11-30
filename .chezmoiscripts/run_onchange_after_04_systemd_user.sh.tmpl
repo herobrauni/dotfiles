@@ -1,0 +1,11 @@
+#!/bin/sh
+# Reload systemd --user when any user unit or enablement symlink changes.
+{{- range (glob (joinPath .chezmoi.sourceDir "dot_config/systemd/user/**")) }}
+{{- if not (stat .).isDir }}
+# {{ base . }} sha256: {{ include . | sha256sum }}
+{{- end }}
+{{- end }}
+
+if command -v systemctl >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    systemctl --user daemon-reload
+fi

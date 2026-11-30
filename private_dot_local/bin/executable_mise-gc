@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# mise-gc — periodic garbage collection for mise
+#
+#  1. drops cache entries not accessed within `cache_prune_age` (default 30d)
+#  2. deletes installed tool versions that no tracked config selects
+#     (`mise prune --tools`; versions used by running processes are kept)
+#  3. forgets tracked/trusted config files that no longer exist
+#
+# Usage:
+#   mise-gc                    real run
+#   MISE_GC_DRY_RUN=1 mise-gc  show what would be removed
+#
+# Scheduled weekly by mise-gc.timer (systemd --user).
+
+set -uo pipefail
+
+MISE_BIN=${MISE_BIN:-/usr/bin/mise}
+INSTALLS_DIR=${MISE_INSTALLS_DIR:-$HOME/.local/share/mise/installs}
+CACHE_DIR=${MISE_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/mise}
+
+DRY=${MISE_GC_DRY_RUN:-0}
+DRY_FLAG=()
+DRY_SUFFIX=""
+if [ "$DRY" = "1" ]; then
+    DRY_FLAG=(--dry-run)
+    DRY_SUFFIX=" (dry-run)"
+fi
+
+log() { printf '%s mise-gc: %s\n' "$(date '+%F %T')" "$*"; }
+size() { du -sh "$1" 2>/dev/null | cut -f1; }
+
+rc=0
+
+# run_capture <label> <cmd...> — prints stdout on success, logs full output on failure
+run_capture() {
+    local label=$1
+    shift
+    local out status
+    out=$("$@" 2>&1)
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        printf '%s\n' "$out" | sed 's/^/    /' >&2
+        log "$label FAILED (exit $status)"
+        rc=1
+        return "$status"
+    fi
+    printf '%s' "$out"
+}
+
+command -v "$MISE_BIN" >/dev/null 2>&1 || {
+    log "mise not found at $MISE_BIN"
+    exit 1
+}
+
+log "start${DRY_SUFFIX} — installs $(size "$INSTALLS_DIR"), cache $(size "$CACHE_DIR")"
+
+# 1) stale cache entries
+out=$(run_capture "cache prune" "$MISE_BIN" cache prune "${DRY_FLAG[@]}")
+[ -n "$out" ] && log "cache: $(printf '%s\n' "$out" | tail -n1)"
+
+# 2) unused tool versions (--yes: no TTY to confirm on)
+out=$(run_capture "prune --tools" "$MISE_BIN" prune --tools --yes "${DRY_FLAG[@]}")
+if [ -n "$out" ]; then
+    # real run: "mise by @jdx – removing 141 tools"; dry run: one "… uninstall" line per version
+    n=$(printf '%s\n' "$out" | grep -oE 'removing [0-9]+ tool' | grep -oE '[0-9]+' | tail -n1)
+    [ -z "$n" ] && n=$(printf '%s\n' "$out" | grep -c ' uninstall$')
+    log "prune --tools: $n version(s)${DRY_SUFFIX:+ would be removed}"
+    if [ "$DRY" = "1" ]; then
+        printf '%s\n' "$out" | grep ' uninstall$' | head -n 20 | sed 's/^/    /'
+        [ "$n" -gt 20 ] && log "    … and $((n - 20)) more"
+    fi
+fi
+
+# 3) tracked configs that disappeared
+out=$(run_capture "prune --configs" "$MISE_BIN" prune --configs --yes "${DRY_FLAG[@]}")
+[ -n "$out" ] && log "configs: $(printf '%s\n' "$out" | tail -n1)"
+
+log "done${DRY_SUFFIX} — installs $(size "$INSTALLS_DIR"), cache $(size "$CACHE_DIR")"
+exit "$rc"

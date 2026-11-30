@@ -1,0 +1,3 @@
+# Laptop-specific packages for envy (shared packages live in base/desktop/virt/gaming).
+[arch]
+packages = []

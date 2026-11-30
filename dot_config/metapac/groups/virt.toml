@@ -1,0 +1,11 @@
+[arch]
+packages = [
+    "docker",
+    "docker-buildx",
+    "docker-compose",
+    "incus",
+    "libvirt",
+    "virt-manager",
+    "virt-viewer",
+    "qemu-hw-usb-host",
+]

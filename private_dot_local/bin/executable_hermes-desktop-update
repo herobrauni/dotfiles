@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# hermes-desktop-update -- pull the checkout and rebuild Hermes Desktop in place.
+#
+# App only. This never provisions the Python agent: no setup-hermes.sh, no
+# `hermes update`, no bundled payload. The agent lives on the remote gateway;
+# the app dials it from ~/.config/Hermes/connections.json.
+#
+# Steps: fast-forward the checkout, install the locked Node dependencies with
+# the pm-pinned pnpm, prepare the pinned Electron runtime, package
+# apps/desktop (unpacked, dir target), then repoint the ~/.local/bin launcher
+# and the XDG entry at the fresh build.
+#
+# HERMES_DESKTOP_REPO overrides the checkout path.
+set -euo pipefail
+
+REPO="${HERMES_DESKTOP_REPO:-$HOME/Repos/hermes}"
+APP="$REPO/apps/desktop"
+UNPACKED="$APP/release/linux-unpacked"
+BIN="$UNPACKED/Hermes"
+LAUNCHER="$HOME/.local/bin/hermes-desktop"
+DESKTOP_FILE="$HOME/.local/share/applications/hermes.desktop"
+
+say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+die() { printf 'hermes-desktop-update: %s\n' "$*" >&2; exit 1; }
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+fi
+
+cd "$REPO" 2>/dev/null || die "no checkout at $REPO (override with HERMES_DESKTOP_REPO)"
+git rev-parse --git-dir >/dev/null 2>&1 || die "$REPO is not a git checkout"
+
+command -v node >/dev/null 2>&1 || die "node is not on PATH (apps/desktop requires Node 26+)"
+NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+[ "$NODE_MAJOR" -ge 26 ] || die "node $NODE_MAJOR is too old; apps/desktop requires Node 26+"
+
+# npm is refused by the repo root (.npmrc engine-strict + engines.npm); the
+# workspace installs with the pnpm pinned in pm/lock.json.
+PNPM_PIN="$(node -p "require('./pm/lock.json').packages.pnpm.version")"
+if command -v pnpm >/dev/null 2>&1 && [ "$(pnpm --version 2>/dev/null)" = "$PNPM_PIN" ]; then
+    PNPM=(pnpm)
+else
+    PNPM=(npx --yes "pnpm@$PNPM_PIN")
+fi
+
+# electron-builder replaces release/linux-unpacked wholesale, so a running app
+# would keep serving a half-swapped tree.
+if pgrep -x Hermes >/dev/null 2>&1; then
+    die "Hermes is running; quit it and re-run (this rebuild replaces $UNPACKED)"
+fi
+
+say "Updating $REPO"
+[ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || die "checkout is not on main"
+git fetch --prune --quiet origin main
+git merge --ff-only origin/main
+
+say "Installing locked Node dependencies (pnpm $PNPM_PIN)"
+"${PNPM[@]}" install --frozen-lockfile
+
+say "Preparing the pinned Electron runtime"
+# pnpm denies Electron's postinstall download, so the runtime the packager
+# copies is prepared explicitly (same step as `just electron-runtime`).
+node scripts/build/electron-runtime.mjs --source .
+
+say "Packaging Hermes Desktop"
+if ! "${PNPM[@]}" --filter hermes run pack; then
+    die "packaging failed; $UNPACKED was replaced mid-build -- fix the error and re-run"
+fi
+[ -x "$BIN" ] || die "pack did not produce $BIN"
+
+# The launcher carries the app-only guarantee: no local agent runtime is ever
+# adopted, so the app only reaches the remote gateway.
+launcher_body() {
+    cat <<EOF
+#!/usr/bin/env bash
+# Launcher for the local Hermes Desktop build (written by hermes-desktop-update).
+# HERMES_DESKTOP_IGNORE_EXISTING=1 keeps the app off any local agent runtime
+# (\`hermes desktop --ignore-existing\`): this machine runs the app only.
+exec env HERMES_DESKTOP_IGNORE_EXISTING=1 "$BIN" "\$@"
+EOF
+}
+
+desktop_entry() {
+    cat <<EOF
+[Desktop Entry]
+Name=Hermes
+Comment=Hermes Desktop (remote agent)
+Exec=$LAUNCHER %U
+Icon=hermes
+Terminal=false
+Type=Application
+Categories=Development;
+StartupWMClass=Hermes
+MimeType=x-scheme-handler/hermes;
+EOF
+}
+
+# Rewrite only on a real change, so re-running the update with nothing new
+# leaves the launcher and the entry untouched.
+write_if_changed() {
+    local target="$1" body="$2" mode="$3"
+    if [ -f "$target" ] && [ ! -L "$target" ] && [ "$(cat "$target")" = "$body" ]; then
+        return 0
+    fi
+    rm -f "$target"
+    printf '%s\n' "$body" > "$target"
+    chmod "$mode" "$target"
+    echo "wrote $target"
+}
+
+say "Repointing the launcher and the desktop entry"
+mkdir -p "$(dirname "$LAUNCHER")" "$(dirname "$DESKTOP_FILE")"
+write_if_changed "$LAUNCHER" "$(launcher_body)" 0755
+write_if_changed "$DESKTOP_FILE" "$(desktop_entry)" 0644
+command -v update-desktop-database >/dev/null 2>&1 &&
+    update-desktop-database "$(dirname "$DESKTOP_FILE")" >/dev/null 2>&1 || true
+
+say "Done"
+printf '  build:    %s\n' "$(node -p "require('$APP/dist/hermes-build.json').stampClock" 2>/dev/null || echo '?')"
+printf '  launcher: %s\n' "$LAUNCHER"
+PRIMARY="$(node -p "const r=require('$HOME/.config/Hermes/connections.json');const c=r.connections.find(x=>x.id===r.primary)||{};(c.label||c.id||'local')+(c.url?' ('+c.url+')':'')" 2>/dev/null || echo '?')"
+printf '  agent:    remote -- %s\n' "$PRIMARY"
+printf '\nStart Hermes again to pick up the new build.\n'

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Re-run `metapac sync` whenever metapac config or any group file changes.
+# config.toml sha256: {{ include "dot_config/metapac/config.toml" | sha256sum }}
+{{- range (glob (joinPath .chezmoi.sourceDir "dot_config/metapac/groups/*.toml")) }}
+# {{ base . }} sha256: {{ include . | sha256sum }}
+{{- end }}
+
+{{- if lookPath "metapac" }}
+if [ -t 0 ]; then
+    metapac sync
+else
+    echo "Skipping interactive 'metapac sync' (no TTY); run 'metapac sync' manually."
+fi
+{{- else }}
+echo "metapac not found; install metapac and run 'metapac sync'."
+{{- end }}

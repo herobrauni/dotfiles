@@ -1,0 +1,25 @@
+enabled_backends = ["arch", "flatpak", "vscode"]
+
+hostname_groups_enabled = true
+
+[hostname_groups]
+deskbrauni = [
+    "base.toml",
+    "desktop.toml",
+    "virt.toml",
+    "gaming.toml",
+    "deskbrauni.toml",
+]
+envy = [
+    "base.toml",
+    "desktop.toml",
+    "virt.toml",
+    "gaming.toml",
+    "envy.toml",
+]
+
+[arch]
+package_manager = "paru"
+
+[vscode]
+variant = "code"

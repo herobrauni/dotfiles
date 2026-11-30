@@ -1,0 +1,10 @@
+[Unit]
+Description=mise garbage collection (unused tool versions + stale cache)
+Documentation=https://mise.jdx.dev/cli/prune.html
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/mise-gc
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Nice=10
+IOSchedulingClass=idle
