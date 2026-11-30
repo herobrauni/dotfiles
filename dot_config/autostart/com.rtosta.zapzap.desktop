@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ZapZap
+Comment=WhatsApp desktop client (Flatpak)
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=zapzap --file-forwarding com.rtosta.zapzap --hideStart
+Icon=com.rtosta.zapzap
+Terminal=false
+X-Flatpak=com.rtosta.zapzap
