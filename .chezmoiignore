@@ -15,3 +15,8 @@ ENVY_MIGRATION.md
 # on every palette change (wallpaper rotation, light/dark toggle).
 # Keybinds for noctalia belong in dot_config/niri/config.kdl instead.
 .config/niri/noctalia.kdl
+
+# ZapZap autostart: desktop-only (envy does not autostart it).
+{{ if ne .chezmoi.hostname "deskbrauni" }}
+.config/autostart/com.rtosta.zapzap.desktop
+{{ end }}
