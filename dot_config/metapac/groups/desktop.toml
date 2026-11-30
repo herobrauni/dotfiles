@@ -5,8 +5,6 @@ packages = [
     "noctalia",
     "noctalia-greeter",
     "luciole-git",
-    "sddm",
-    "sddm-astronaut-theme",
     "xdg-desktop-portal-gtk",
     "xdg-user-dirs",
     "mate-polkit",
