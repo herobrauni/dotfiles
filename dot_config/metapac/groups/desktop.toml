@@ -3,6 +3,7 @@ packages = [
     # Wayland compositor, shell, portals & login
     "umbriel-git",
     "noctalia",
+    "noctalia-greeter",
     "luciole-git",
     "sddm",
     "sddm-astronaut-theme",
