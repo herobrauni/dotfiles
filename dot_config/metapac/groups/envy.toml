@@ -1,3 +1,82 @@
 # Laptop-specific packages for envy (shared packages live in base/desktop/virt/gaming).
+# HP ENVY x360 2-in-1 15-ey0xxx (AMD Ryzen + Radeon iGPU) — deskbrauni is NVIDIA/desktop,
+# so hardware-specific extras live here instead of in base.toml/desktop.toml.
+
 [arch]
-packages = []
+packages = [
+    # AMD Radeon iGPU (the vulkan/opencl/mesa 32-bit bits are pulled in via steam)
+    "lib32-opencl-mesa",
+
+    # Convertible / tablet + note taking
+    "qt6-virtualkeyboard",
+    "rnote",
+    "usb_modeswitch",
+
+    # Laptop network (WWAN, VPN, university/eduroam Wi-Fi)
+    "modemmanager",
+    "networkmanager-openvpn",
+    "db-wifi-login",
+    "geteduroam",
+    "fping",
+    "inetutils",
+    "s-nail",
+
+    # Hardware inspection, power & storage tools that ship with CachyOS laptops
+    "cpupower",
+    "hdparm",
+    "hwinfo",
+    "hwdetect",
+    "dmidecode",
+    "lsscsi",
+    "sg3_utils",
+    "nfs-utils",
+    "plocate",
+    "reflector",
+    "rtkit",
+    "haveged",
+
+    # Fonts: CJK coverage (envy is also used for Japanese/Chinese media)
+    "noto-fonts-cjk",
+    "adobe-source-han-sans-cn-fonts",
+    "adobe-source-han-sans-jp-fonts",
+    "adobe-source-han-sans-kr-fonts",
+    "inter-font",
+    "opendesktop-fonts",
+    "awesome-terminal-fonts",
+
+    # Media codecs / hardware video decode (VA-API on AMD)
+    "gst-libav",
+    "gst-plugin-va",
+    "gst-plugins-bad",
+    "gst-plugins-ugly",
+    "libdvdcss",
+    "libopenraw",
+    "libwnck3",
+
+    # Screenshots & clipboard helpers
+    "grim",
+    "slurp",
+    "swappy",
+    "ksnip",
+    "xclip",
+
+    # Containers / dev odds and ends
+    "podman",
+    "skopeo",
+    "podlet",
+    "kustomize",
+    "apache",
+    "gum",
+    "android-udev",
+    "unzip",
+    "yay",
+
+    # Apps only installed on envy
+    "teams-for-linux",
+    "rustdesk-bin",
+    "cachyos-packageinstaller",
+
+    # Vanilla kernel kept as fallback boot entry next to the cachyos kernels
+    "linux",
+    "linux-headers",
+]

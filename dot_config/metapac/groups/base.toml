@@ -22,6 +22,7 @@ packages = [
     "linux-firmware",
     "amd-ucode",
     "sof-firmware",
+    "plymouth",
     "limine",
     "limine-mkinitcpio-hook",
     "limine-snapper-sync",

@@ -8,3 +8,6 @@ lefthook = "latest"
 "npm:@bitwarden/cli" = "2026.11.1"
 "npm:@earendil-works/pi-coding-agent" = "latest"
 "npm:@opencode/cli" = { version = "latest", allow_builds = ["@opencode/cli"] }
+# gh was previously installed via pacman (github-cli); it lives in mise now so the
+# pacman package can be dropped (see ENVY_MIGRATION.md).
+gh = "latest"
