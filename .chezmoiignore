@@ -1,4 +1,5 @@
 README.*
+ENVY_MIGRATION.md
 
 # Guard age-backed templates until their encrypted source file exists in `.secrets/`
 # so `chezmoi apply`/`diff` does not error or remove existing local files before

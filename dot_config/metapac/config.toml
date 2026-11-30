@@ -1,4 +1,4 @@
-enabled_backends = ["arch", "flatpak", "vscode"]
+enabled_backends = ["arch", "flatpak", "uv", "vscode"]
 
 hostname_groups_enabled = true
 
