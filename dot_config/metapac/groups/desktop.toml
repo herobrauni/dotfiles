@@ -77,7 +77,6 @@ packages = [
     "github.vscode-github-actions",
     "irongeek.vscode-env",
     "kdl-org.kdl",
-    "local.pyterminal",
     "medo64.render-crlf",
     "mikestead.dotenv",
     "ms-python.debugpy",

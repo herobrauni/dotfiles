@@ -12,12 +12,16 @@ font_family = "Noto Sans"
 # ─── Bar: same widget layout as before ───
 [bar.default]
 position = "top"
-background_opacity = 0.75
+# 0.0 = fully transparent bar; the wallpaper shows through and umbriel's
+# layer_rule for noctalia-bar-* blurs it (frosted glass).
+background_opacity = 0.0
+compositor_blur = true
 radius = 0
 concave_edge_corners = false
 margin_ends = 0
-capsule = true
-capsule_opacity = 0.7
+# no capsule island behind the widgets; set capsule = true + capsule_opacity = 0.7
+# if you want the pill back
+capsule = false
 widget_spacing = 6
 start = [ "tray", "bar-spacer", "taskbar" ]
 center = [ "bar-clock" ]
