@@ -1,29 +1,35 @@
 #!/usr/bin/env bash
 # christmas-shaders-toggle -- switch the community Christmas effects on or off.
 #
-# Umbriel has no single "effects off" switch, and the per-window effect-border/
-# -window/-screen/-cursor commands only touch the focused owner. So this drives
-# runtime config overrides instead: `umbriel config set effects.<slot> '""'`
-# hides border, window, screen and cursor effects live on every window and
-# output, including windows opened while they are off. `config unset` drops the
-# overrides so christmas.toml (random christmas-edges pool, snowflake-trail,
-# christmas-snow) resolves again. Overrides last until the compositor restarts.
+# They are off by default: christmas.toml only includes the presets and defines
+# the christmas-edges pool, without an [effects] selection. Turning them on
+# therefore means setting runtime config overrides, which apply live to every
+# window and output (including windows opened afterwards) and last until the
+# compositor restarts -- i.e. a restart is back to off.
+#
+# Only the slots the family defines are touched: border, screen and cursor.
+# There is no window effect, and border overlays ride along with the border.
 set -euo pipefail
 
-slots=(border window screen cursor)
-
-effects_off() {
-    local slot
-    for slot in "${slots[@]}"; do
-        umbriel config set "effects.$slot" '""' >/dev/null
-    done
-}
+# slot -> preset selected when the effects are on
+declare -A on_preset=(
+    [border]="christmas-edges"
+    [screen]="christmas.christmas-snow"
+    [cursor]="christmas.snowflake-trail"
+)
 
 effects_on() {
     local slot
-    for slot in "${slots[@]}"; do
-        # `config get` fails when there is no runtime override for the key;
-        # the value itself may legitimately be the empty string.
+    for slot in "${!on_preset[@]}"; do
+        umbriel config set "effects.$slot" "\"${on_preset[$slot]}\"" >/dev/null
+    done
+}
+
+effects_off() {
+    local slot
+    for slot in "${!on_preset[@]}"; do
+        # `config get` fails when no runtime override exists; the value of an
+        # existing override may itself be the empty string.
         if umbriel config get "effects.$slot" >/dev/null 2>&1; then
             umbriel config unset "effects.$slot" >/dev/null
         fi

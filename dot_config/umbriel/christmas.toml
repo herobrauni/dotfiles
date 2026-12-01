@@ -1,12 +1,14 @@
 # Christmas shaders from github.com/noctalia-dev/community-umbriel-shaders
-# (family "christmas" in shaders/community/families.toml). The shaders themselves
-# arrive via the archive external in .chezmoiexternal.toml; this file only adds
-# the includes and selects the presets. Picked up via [include.optional] in
+# (family "christmas" in shaders/community/families.toml). The shaders arrive
+# via the archive external in .chezmoiexternal.toml; this file includes the
+# presets and defines the edge pool, but deliberately selects nothing: the
+# effects are off by default and `christmas-shaders-toggle` (Mod+I) puts them on
+# at runtime via `umbriel config set`. Picked up via [include.optional] in
 # config.toml.tmpl so the include list stays host-agnostic.
 
 [include]
 files = [
-  # All four edges are loaded even though only one is selected, so the
+  # All four edges are loaded even though none is selected, so the
   # christmas-edges pool and `umbriel msg effect-border-set:` can switch live.
   "shaders/community/border/tinsel-gold/effect.toml",         # + tinsel-gold-overlay via its own include
   "shaders/community/border/tinsel-silver/effect.toml",       # + tinsel-silver-overlay
@@ -17,20 +19,16 @@ files = [
   "shaders/community/screen/christmas-snow/effect.toml",
 ]
 
-[effects]
-border = "christmas-edges" # random edge per window, see pool below
-cursor = "christmas.snowflake-trail"
-screen = "christmas.christmas-snow"
-
-# Every edge, for on-the-fly switching:
+# No [effects] selection on purpose (see header). Mod+I runs
+# ~/.local/bin/christmas-shaders-toggle, which sets and clears
+# effects.border = "christmas-edges", effects.screen = "christmas.christmas-snow"
+# and effects.cursor = "christmas.snowflake-trail" at runtime. To make them the
+# permanent default again, add those three keys to an [effects] table here.
+#
+# Manual switching still works while they are on:
 #   umbriel msg effect-border-set:christmas.fairy-lights   # pin one edge
 #   umbriel msg effect-border-cycle:christmas-edges        # advance once
 #   umbriel msg effect-border-set:christmas-edges          # back to random
-#   umbriel msg effect-border-reset                        # back to this file
-# Runtime choices last until the compositor restarts. `selection = "random"`
-# picks per slot assignment: new windows (and windows reassigned after a
-# config reload) draw independently, so the mix varies from window to window
-# without flickering while a window stays open.
 [effects.pool."christmas-edges"]
 kind = "border"
 choose = [
