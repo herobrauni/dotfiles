@@ -18,16 +18,19 @@ files = [
 ]
 
 [effects]
-border = "christmas.tinsel-gold"
+border = "christmas-edges" # random edge per window, see pool below
 cursor = "christmas.snowflake-trail"
 screen = "christmas.christmas-snow"
 
 # Every edge, for on-the-fly switching:
-#   umbriel msg effect-border-cycle:christmas-edges
-#   umbriel msg effect-border-set:christmas.fairy-lights
-#   umbriel msg effect-border-set:christmas-edges   # round_robin per new window
-# Runtime choices last until the compositor restarts; set `border` above to
-# "christmas-edges" to make the rotation the persistent default.
+#   umbriel msg effect-border-set:christmas.fairy-lights   # pin one edge
+#   umbriel msg effect-border-cycle:christmas-edges        # advance once
+#   umbriel msg effect-border-set:christmas-edges          # back to random
+#   umbriel msg effect-border-reset                        # back to this file
+# Runtime choices last until the compositor restarts. `selection = "random"`
+# picks per slot assignment: new windows (and windows reassigned after a
+# config reload) draw independently, so the mix varies from window to window
+# without flickering while a window stays open.
 [effects.pool."christmas-edges"]
 kind = "border"
 choose = [
@@ -36,4 +39,4 @@ choose = [
   "christmas.unicorn-parade",
   "christmas.fairy-lights",
 ]
-selection = "round_robin"
+selection = "random"
