@@ -6,19 +6,34 @@
 
 [include]
 files = [
-  "shaders/community/border/tinsel-gold/effect.toml",        # + tinsel-gold-overlay via its own include
+  # All four edges are loaded even though only one is selected, so the
+  # christmas-edges pool and `umbriel msg effect-border-set:` can switch live.
+  "shaders/community/border/tinsel-gold/effect.toml",         # + tinsel-gold-overlay via its own include
+  "shaders/community/border/tinsel-silver/effect.toml",       # + tinsel-silver-overlay
+  "shaders/community/border/unicorn-parade/effect.toml",      # + unicorn-parade-overlay
+  "shaders/community/border/fairy-lights/effect.toml",        # outer ring only, no overlay
+
   "shaders/community/cursor/snowflake-trail/effect.toml",
   "shaders/community/screen/christmas-snow/effect.toml",
-
-  # Included so they are available for `umbriel msg effect-*-set:`; not selected.
-  # Available presets: christmas.tinsel-silver (+overlay),
-  # christmas.unicorn-parade (+overlay), christmas.fairy-lights
-  # "shaders/community/border/tinsel-silver/effect.toml",
-  # "shaders/community/border/unicorn-parade/effect.toml",
-  # "shaders/community/border/fairy-lights/effect.toml",
 ]
 
 [effects]
 border = "christmas.tinsel-gold"
 cursor = "christmas.snowflake-trail"
 screen = "christmas.christmas-snow"
+
+# Every edge, for on-the-fly switching:
+#   umbriel msg effect-border-cycle:christmas-edges
+#   umbriel msg effect-border-set:christmas.fairy-lights
+#   umbriel msg effect-border-set:christmas-edges   # round_robin per new window
+# Runtime choices last until the compositor restarts; set `border` above to
+# "christmas-edges" to make the rotation the persistent default.
+[effects.pool."christmas-edges"]
+kind = "border"
+choose = [
+  "christmas.tinsel-gold",
+  "christmas.tinsel-silver",
+  "christmas.unicorn-parade",
+  "christmas.fairy-lights",
+]
+selection = "round_robin"
