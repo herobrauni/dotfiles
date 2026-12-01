@@ -9,6 +9,10 @@ builtin = "Catppuccin"
 avatar_path = "/home/brauni/.face"
 font_family = "Noto Sans"
 
+# ─── Plugins: official Umbriel Companion (bar widget, layout/submap panel) ───
+[plugins]
+enabled = [ "noctalia/umbriel-companion" ]
+
 # ─── Bar: same widget layout as before ───
 [bar.default]
 position = "top"
@@ -21,7 +25,8 @@ capsule_opacity = 0.7
 widget_spacing = 6
 start = [ "tray", "bar-spacer", "taskbar" ]
 center = [ "bar-clock" ]
-end = [ "bluetooth", "notifications", "bar-volume", "brightness", "caffeine", "power_profile", "network", "battery", "control-center" ]
+# leftmost of the right cluster: official Umbriel Companion plugin widget
+end = [ "noctalia/umbriel-companion:bar", "bluetooth", "notifications", "bar-volume", "brightness", "caffeine", "power_profile", "network", "battery", "control-center" ]
 
 [widget.bar-spacer]
 type = "spacer"
@@ -42,6 +47,10 @@ show_all_outputs = false
 workspace_group_content = "icons"
 show_workspace_label = false
 icon_scale = 1.1
+
+# official Umbriel Companion: icon + layout name (leftmost of the right cluster)
+[widget."noctalia/umbriel-companion:bar"]
+show_layout_name = true
 
 # old middle-click: pwvucontrol || pavucontrol
 [widget.bar-volume]
