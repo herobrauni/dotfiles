@@ -17,6 +17,7 @@ packages = [
     "brightnessctl",
     "ibus",
     "cups",
+    "ghostscript",
     "pavucontrol",
     "ffmpegthumbnailer",
     "mesa-utils",
