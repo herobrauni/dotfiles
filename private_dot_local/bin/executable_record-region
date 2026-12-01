@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_file="${XDG_RUNTIME_DIR:-/tmp}/record-region.path"
+
+if pgrep -f '^gpu-screen-recorder ' >/dev/null 2>&1; then
+    pkill -INT -f '^gpu-screen-recorder '
+    saved_path=""
+    if [ -f "$state_file" ]; then
+        saved_path="$(cat "$state_file")"
+        rm -f "$state_file"
+    fi
+    if [ -n "$saved_path" ]; then
+        folder="$(dirname "$saved_path")"
+        (
+            action="$(notify-send -A "open=Open Folder" "Screen Recording" "Saved to ${saved_path}" 2>/dev/null || true)"
+            if [ "$action" = "open" ]; then
+                xdg-open "$folder" >/dev/null 2>&1 &
+            fi
+        ) &
+    else
+        notify-send "Screen Recording" "Recording stopped and saved"
+    fi
+    exit 0
+fi
+
+for cmd in gpu-screen-recorder slurp; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        notify-send -u critical "Screen Recording" "Missing dependency: $cmd"
+        exit 1
+    fi
+done
+
+region="$(slurp -f "%wx%h+%x+%y")" || exit 0
+[ -n "$region" ] || exit 0
+
+out_dir="${HOME}/Videos/Recordings"
+mkdir -p "$out_dir"
+out_file="${out_dir}/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+
+printf '%s' "$out_file" > "$state_file"
+notify-send "Screen Recording" "Recording region (${region}) — press Super+Print to stop"
+gpu-screen-recorder -w region -region "$region" -f 60 -a default_output -o "$out_file"

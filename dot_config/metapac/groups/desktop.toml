@@ -20,6 +20,8 @@ packages = [
     "pavucontrol",
     "ffmpegthumbnailer",
     "mesa-utils",
+    "gpu-screen-recorder",
+    "slurp",
 
     # Terminals
     "foot",
