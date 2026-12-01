@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # hermes-desktop-update -- pull the checkout and rebuild Hermes Desktop in place.
 #
+# Source: upstream https://github.com/NousResearch/hermes-agent, the same tree
+# the chezmoi external "Repos/hermes" clones to ~/Repos/hermes. The checkout is
+# cloned here too when it is missing, so a fresh host works before the first
+# `chezmoi apply`.
+#
 # App only. This never provisions the Python agent: no setup-hermes.sh, no
 # `hermes update`, no bundled payload. The agent lives on the remote gateway;
 # the app dials it from ~/.config/Hermes/connections.json.
@@ -14,6 +19,7 @@
 set -euo pipefail
 
 REPO="${HERMES_DESKTOP_REPO:-$HOME/Repos/hermes}"
+UPSTREAM="https://github.com/NousResearch/hermes-agent.git"
 APP="$REPO/apps/desktop"
 UNPACKED="$APP/release/linux-unpacked"
 BIN="$UNPACKED/Hermes"
@@ -24,12 +30,30 @@ say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 die() { printf 'hermes-desktop-update: %s\n' "$*" >&2; exit 1; }
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 fi
 
-cd "$REPO" 2>/dev/null || die "no checkout at $REPO (override with HERMES_DESKTOP_REPO)"
+# The checkout normally comes from the chezmoi external, but cloning here keeps
+# the script self-sufficient and makes `up` work on a host that never ran
+# `chezmoi apply`.
+if [ ! -e "$REPO" ]; then
+    say "Cloning $UPSTREAM into $REPO"
+    mkdir -p "$(dirname "$REPO")"
+    git clone --quiet "$UPSTREAM" "$REPO" || die "clone of $UPSTREAM failed"
+fi
+cd "$REPO" 2>/dev/null || die "$REPO is not a directory (override with HERMES_DESKTOP_REPO)"
 git rev-parse --git-dir >/dev/null 2>&1 || die "$REPO is not a git checkout"
+
+# Building some other repo under the default path would ship the wrong app, so
+# upstream is enforced there; point HERMES_DESKTOP_REPO at a fork to opt out.
+if [ -z "${HERMES_DESKTOP_REPO:-}" ]; then
+    ORIGIN="$(git remote get-url origin 2>/dev/null || echo '?')"
+    case "$ORIGIN" in
+        "$UPSTREAM" | git@github.com:NousResearch/hermes-agent.git) ;;
+        *) die "$REPO tracks $ORIGIN, expected $UPSTREAM (set HERMES_DESKTOP_REPO to build a fork)" ;;
+    esac
+fi
 
 command -v node >/dev/null 2>&1 || die "node is not on PATH (apps/desktop requires Node 26+)"
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"

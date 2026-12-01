@@ -1,3 +1,12 @@
+# Hermes Desktop source. git-repo externals are cloned on first apply and then
+# fast-forwarded when an apply runs more than refreshPeriod after the last pull;
+# untracked files (node_modules, apps/desktop/release) are left alone. The build
+# is done by ~/.local/bin/hermes-desktop-update, not by chezmoi.
+["Repos/hermes"]
+    type = "git-repo"
+    url = "https://github.com/NousResearch/hermes-agent.git"
+    refreshPeriod = "168h"
+
 # Community Umbriel shaders (Christmas family). Archive externals are refetched
 # when `chezmoi apply`/`chezmoi update` runs more than refreshPeriod after the
 # last fetch. Previews are excluded: they are most of the repo (~157M).
