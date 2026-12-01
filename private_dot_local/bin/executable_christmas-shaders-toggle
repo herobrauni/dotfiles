@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# christmas-shaders-toggle -- switch the community Christmas effects on or off.
+#
+# Umbriel has no single "effects off" switch, and the per-window effect-border/
+# -window/-screen/-cursor commands only touch the focused owner. So this drives
+# runtime config overrides instead: `umbriel config set effects.<slot> '""'`
+# hides border, window, screen and cursor effects live on every window and
+# output, including windows opened while they are off. `config unset` drops the
+# overrides so christmas.toml (random christmas-edges pool, snowflake-trail,
+# christmas-snow) resolves again. Overrides last until the compositor restarts.
+set -euo pipefail
+
+slots=(border window screen cursor)
+
+effects_off() {
+    local slot
+    for slot in "${slots[@]}"; do
+        umbriel config set "effects.$slot" '""' >/dev/null
+    done
+}
+
+effects_on() {
+    local slot
+    for slot in "${slots[@]}"; do
+        # `config get` fails when there is no runtime override for the key;
+        # the value itself may legitimately be the empty string.
+        if umbriel config get "effects.$slot" >/dev/null 2>&1; then
+            umbriel config unset "effects.$slot" >/dev/null
+        fi
+    done
+}
+
+# The cursor slot is global, so its resolved name doubles as the state flag.
+if [ -n "$(umbriel effects --json | python3 -c '
+import json, sys
+print(json.load(sys.stdin)["cursor"]["name"])')" ]; then
+    effects_off
+else
+    effects_on
+fi
