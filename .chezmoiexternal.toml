@@ -1,3 +1,14 @@
+# Community Umbriel shaders (Christmas family). Archive externals are refetched
+# when `chezmoi apply`/`chezmoi update` runs more than refreshPeriod after the
+# last fetch. Previews are excluded: they are most of the repo (~157M).
+[".config/umbriel/shaders/community"]
+    type = "archive"
+    url = "https://github.com/noctalia-dev/community-umbriel-shaders/archive/refs/heads/main.tar.gz"
+    exact = true
+    stripComponents = 1
+    refreshPeriod = "168h"
+    exclude = ["**/*.png", "**/*.gif", "**/*.jpg", "**/*.webp"]
+
 #[".config/quickshell/dms"]
 #    type = "archive"
 #    url = "https://github.com/AvengeMedia/DankMaterialShell/archive/master.tar.gz"

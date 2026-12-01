@@ -1,0 +1,24 @@
+# Christmas shaders from github.com/noctalia-dev/community-umbriel-shaders
+# (family "christmas" in shaders/community/families.toml). The shaders themselves
+# arrive via the archive external in .chezmoiexternal.toml; this file only adds
+# the includes and selects the presets. Picked up via [include.optional] in
+# config.toml.tmpl so the include list stays host-agnostic.
+
+[include]
+files = [
+  "shaders/community/border/tinsel-gold/effect.toml",        # + tinsel-gold-overlay via its own include
+  "shaders/community/cursor/snowflake-trail/effect.toml",
+  "shaders/community/screen/christmas-snow/effect.toml",
+
+  # Included so they are available for `umbriel msg effect-*-set:`; not selected.
+  # Available presets: christmas.tinsel-silver (+overlay),
+  # christmas.unicorn-parade (+overlay), christmas.fairy-lights
+  # "shaders/community/border/tinsel-silver/effect.toml",
+  # "shaders/community/border/unicorn-parade/effect.toml",
+  # "shaders/community/border/fairy-lights/effect.toml",
+]
+
+[effects]
+border = "christmas.tinsel-gold"
+cursor = "christmas.snowflake-trail"
+screen = "christmas.christmas-snow"
