@@ -49,8 +49,12 @@ show_workspace_label = false
 icon_scale = 1.1
 
 # official Umbriel Companion: icon + layout name (leftmost of the right cluster)
+# click opens the layout panel, scroll cycles scrolling → dwindle → master → stacking
 [widget."noctalia/umbriel-companion:bar"]
+display_mode = "layout"          # layout | submap
 show_layout_name = true
+show_workspace_name = false
+scroll_cycles_layout = true
 
 # old middle-click: pwvucontrol || pavucontrol
 [widget.bar-volume]
