@@ -10,7 +10,10 @@
    ```sh
    hostnamectl hostname WHATEVER
    ```
-2. Copy your `age` private key to `~/.config/agekey.txt` (`chmod 600 ~/.config/agekey.txt`).
+2. Place the host's `age` private key (`AGE-SECRET-KEY-PQ-1...`, post-quantum `mlkem768x25519`)
+at `~/.config/agekey.txt` (`chmod 600 ~/.config/agekey.txt`). It must match one of the
+`age1pq1...` recipients in `.chezmoi.toml.tmpl` (`age` >= 1.4.0, `chezmoi` >= 2.74.2).
+   Verify with `chezmoi decrypt ~/.local/share/chezmoi/encrypted_cosign.pub.age > /dev/null`.
 3. Ensure `chezmoi`, `paru`, and `metapac` are installed (`paru -S chezmoi metapac`), then initialize and apply:
    ```sh
    chezmoi init --apply herobrauni
@@ -30,24 +33,35 @@
 
 Enable system services as needed:
 ```sh
-sudo systemctl enable --now sddm docker libvirtd incus.socket ufw cups.socket bluetooth
+sudo systemctl enable --now greetd docker libvirtd incus.socket ufw cups.socket bluetooth
 systemctl --user enable --now oo7-daemon.service
 ```
-And configure `pam_oo7.so` in `/etc/pam.d/sddm` (replacing `pam_gnome_keyring.so` / `pam_kwallet5.so`) for automatic login keyring unlock.
+The display manager is `greetd` with `noctalia-greeter` (`noctalia-greeter` is declared in
+`dot_config/metapac/groups/desktop.toml`). Configure `/etc/greetd/config.toml`:
+```toml
+[terminal]
+vt = 1
 
-## Post-Quantum `age` Key Migration (`envy`)
+[default_session]
+command = "/usr/bin/noctalia-greeter-session"
+user = "greeter"
+```
+And configure `pam_oo7.so` in `/etc/pam.d/greetd` (replacing `pam_gnome_keyring.so` /
+`pam_kwallet5.so`) so `oo7-daemon` unlocks the login keyring automatically:
+```text
+#%PAM-1.0
 
-The repo's `.age` files and `.chezmoi.toml.tmpl` recipients have been migrated to post-quantum `age1pq1...` (`mlkem768x25519`) keys. On `envy`:
+auth        include     system-login
+-auth       optional    pam_oo7.so
 
-1. Place `envy`'s new PQ private key (`AGE-SECRET-KEY-PQ-1...` matching the `envy` recipient in `.chezmoi.toml.tmpl`) at `~/.config/agekey.txt` (back up the old key first):
-   ```sh
-   mv ~/.config/agekey.txt ~/.config/agekey.legacy.bak
-   # write the new AGE-SECRET-KEY-PQ-1... key to ~/.config/agekey.txt
-   chmod 600 ~/.config/agekey.txt
-   ```
-2. Pull the updated repo, refresh chezmoi's config, and verify decryption:
-   ```sh
-   chezmoi update --init
-   chezmoi decrypt ~/.local/share/chezmoi/encrypted_cosign.pub.age > /dev/null
-   ```
-   (Ensure `age` >= 1.4.0 and `chezmoi` >= 2.74.2 are installed first.)
+account     include     system-login
+
+password    include     system-login
+-password   optional    pam_oo7.so
+
+session     include     system-login
+-session    optional    pam_oo7.so              auto_start
+```
+Greeter appearance/monitor settings live in `/var/lib/noctalia-greeter/greeter.toml`
+(sync with `noctalia-greeter-apply-appearance`, then
+`sudo noctalia-greeter passwordless-sync enable brauni`).
