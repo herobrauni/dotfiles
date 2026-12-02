@@ -34,3 +34,20 @@ sudo systemctl enable --now sddm docker libvirtd incus.socket ufw cups.socket bl
 systemctl --user enable --now oo7-daemon.service
 ```
 And configure `pam_oo7.so` in `/etc/pam.d/sddm` (replacing `pam_gnome_keyring.so` / `pam_kwallet5.so`) for automatic login keyring unlock.
+
+## Post-Quantum `age` Key Migration (`envy`)
+
+The repo's `.age` files and `.chezmoi.toml.tmpl` recipients have been migrated to post-quantum `age1pq1...` (`mlkem768x25519`) keys. On `envy`:
+
+1. Place `envy`'s new PQ private key (`AGE-SECRET-KEY-PQ-1...` matching the `envy` recipient in `.chezmoi.toml.tmpl`) at `~/.config/agekey.txt` (back up the old key first):
+   ```sh
+   mv ~/.config/agekey.txt ~/.config/agekey.legacy.bak
+   # write the new AGE-SECRET-KEY-PQ-1... key to ~/.config/agekey.txt
+   chmod 600 ~/.config/agekey.txt
+   ```
+2. Pull the updated repo, refresh chezmoi's config, and verify decryption:
+   ```sh
+   chezmoi update --init
+   chezmoi decrypt ~/.local/share/chezmoi/encrypted_cosign.pub.age > /dev/null
+   ```
+   (Ensure `age` >= 1.4.0 and `chezmoi` >= 2.74.2 are installed first.)
