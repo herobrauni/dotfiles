@@ -72,14 +72,7 @@ packages = [
 
 [vscode]
 packages = [
-    "bbenoist.qml",
-    "bierner.markdown-mermaid",
-    "blueglassblock.better-json5",
     "github.vscode-github-actions",
-    "irongeek.vscode-env",
-    "kdl-org.kdl",
-    "medo64.render-crlf",
-    "mikestead.dotenv",
     "ms-python.debugpy",
     "ms-python.python",
     "ms-python.vscode-pylance",
