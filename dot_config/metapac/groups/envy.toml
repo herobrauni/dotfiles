@@ -73,7 +73,6 @@ packages = [
 
     # Apps only installed on envy
     "teams-for-linux",
-    "rustdesk-bin",
     "cachyos-packageinstaller",
 
     # Vanilla kernel kept as fallback boot entry next to the cachyos kernels
