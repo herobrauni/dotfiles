@@ -74,6 +74,7 @@ packages = [
 [vscode]
 packages = [
     "github.vscode-github-actions",
+    "MatthewNespor.vscode-color-identifiers-mode",
     "ms-python.debugpy",
     "ms-python.python",
     "ms-python.vscode-pylance",
