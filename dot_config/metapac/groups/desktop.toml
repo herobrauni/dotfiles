@@ -1,12 +1,12 @@
 [arch]
 packages = [
     # Wayland compositor, shell, portals & login
-    "umbriel-git",
+    "umbriel",
     "noctalia",
     "noctalia-greeter",
     "luciole",
     "xdg-desktop-portal-gtk",
-    "xdg-desktop-portal-umbriel-git",
+    "xdg-desktop-portal-umbriel",
     "xdg-user-dirs",
     "mate-polkit",
     "matugen",
