@@ -2,7 +2,7 @@
 
 [[workspace]]
 name = "chat"
-output = "AOC Q27B3MA 17ZQ2HA000318"
+home_output = "AOC Q27B3MA 17ZQ2HA000318"
 
 [[window_rule]]
 match.app_id = ["^org\\.telegram\\.desktop$", "^ZapZap$"]
