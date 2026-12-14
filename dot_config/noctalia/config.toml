@@ -9,6 +9,9 @@ builtin = "Catppuccin"
 avatar_path = "/home/brauni/.face"
 font_family = "Noto Sans"
 
+[shell.screenshot]
+directory = "/home/brauni/Pictures/Screenshots"
+
 # ─── Plugins: official Umbriel Companion (bar widget, layout/submap panel) ───
 [plugins]
 enabled = [ "noctalia/umbriel-companion" ]
