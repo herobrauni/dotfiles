@@ -26,10 +26,8 @@ packages = [
     "slurp",
     "wtype",
 
-    # Speech-to-text & local post-processing
+    # Speech-to-text
     "handy-bin",
-    "llama-cpp",
-    "ggml-vulkan",
 
     # Terminals
     "foot",
