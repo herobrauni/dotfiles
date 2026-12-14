@@ -24,6 +24,12 @@ packages = [
     "mesa-utils",
     "gpu-screen-recorder",
     "slurp",
+    "wtype",
+
+    # Speech-to-text & local post-processing
+    "handy-bin",
+    "llama-cpp",
+    "ggml-vulkan",
 
     # Terminals
     "foot",
@@ -74,7 +80,7 @@ packages = [
 [vscode]
 packages = [
     "github.vscode-github-actions",
-    "MatthewNespor.vscode-color-identifiers-mode",
+    "matthewnespor.vscode-color-identifiers-mode",
     "ms-python.debugpy",
     "ms-python.python",
     "ms-python.vscode-pylance",

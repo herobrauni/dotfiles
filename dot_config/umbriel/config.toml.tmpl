@@ -9,6 +9,7 @@ autostart = [
     "noctalia",
     "sh -c 'wl-paste --watch cliphist store &'",
     "/usr/lib/mate-polkit/polkit-mate-authentication-agent-1",
+    "handy --start-hidden",
 ]
 show_cheatsheet = false
 
@@ -318,6 +319,10 @@ blur_optimized = false
 "Mod+Tab" = "scratchpad-toggle"
 "Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
 "Mod+Ctrl+Tab" = "scratchpad-focus-next"
+
+# Speech-to-text (Handy)
+"Mod+G" = { action = "spawn handy --toggle-transcription", repeat = false }
+"Mod+MouseForward" = { action = "spawn handy --toggle-post-process", release = "spawn handy --toggle-post-process", repeat = false }
 
 # Noctalia
 "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
