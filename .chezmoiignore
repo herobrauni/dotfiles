@@ -14,3 +14,6 @@ README.*
 {{ if ne .chezmoi.hostname "deskbrauni" }}
 .config/autostart/zapfast.desktop
 {{ end }}
+
+# Pi OAuth tokens are per-machine; sharing them between machines breaks token rotation.
+.pi/agent/auth.json
