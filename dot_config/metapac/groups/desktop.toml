@@ -48,6 +48,7 @@ packages = [
     "freerdp",
 
     # Media & chat
+    "zapfast-bin",
     "deezer",
     "vlc",
     "vlc-plugins-all",
@@ -71,9 +72,7 @@ repos = [
     { name = "system:flathub", options = { url = "https://dl.flathub.org/repo/" } },
     { name = "user:flathub", options = { url = "https://dl.flathub.org/repo/" } },
 ]
-packages = [
-    "user:com.rtosta.zapzap",
-]
+packages = []
 
 [vscode]
 packages = [

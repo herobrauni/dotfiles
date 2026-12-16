@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ZapFast
+Comment=Native WhatsApp desktop client
+Exec=zapfast --start-hidden
+Icon=zapfast
+Terminal=false
+StartupWMClass=zapfast

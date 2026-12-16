@@ -10,7 +10,7 @@ README.*
 .ssh/id_ed25519.pub
 {{ end }}
 
-# ZapZap autostart: desktop-only (envy does not autostart it).
+# ZapFast autostart: desktop-only (envy does not autostart it).
 {{ if ne .chezmoi.hostname "deskbrauni" }}
-.config/autostart/com.rtosta.zapzap.desktop
+.config/autostart/zapfast.desktop
 {{ end }}
