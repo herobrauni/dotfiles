@@ -18,7 +18,7 @@
   "deviceId": "0a0bb379-34dd-41eb-a19f-f608343278b1",
   "otel": {
     "enabled": true,
-    "endpoint": "http://100.100.14.32:4318",
+    "endpoint": "http://otelcol.brill-bebop.ts.net:4318",
     "protocol": "http/protobuf",
     "serviceName": "pi",
     "spanNaming": "genai",
